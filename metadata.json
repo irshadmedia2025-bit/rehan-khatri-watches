@@ -1,0 +1,6 @@
+{
+  "name": "Rehan Khatri Watches",
+  "description": "Luxury Swiss and prestige timepieces boutique in Karachi, Pakistan. Gold and dark navy collection with direct WhatsApp ordering and mobile admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
