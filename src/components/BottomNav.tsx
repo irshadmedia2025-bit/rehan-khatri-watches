@@ -1,5 +1,5 @@
 import React from 'react';
-import { Watch as WatchIcon, MapPin, MessageCircle, Lock, ShieldCheck } from 'lucide-react';
+import { Watch as WatchIcon, MapPin, MessageCircle, Lock } from 'lucide-react';
 import { StoreSettings } from '../types/watch';
 import { buildGeneralWhatsAppLink } from '../services/storeService';
 

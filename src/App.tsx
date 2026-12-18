@@ -20,7 +20,7 @@ import { BoutiqueSection } from './components/BoutiqueSection';
 import { AdminPortal } from './components/AdminPortal';
 import { BottomNav } from './components/BottomNav';
 import { Footer } from './components/Footer';
-import { ShieldCheck, Sparkles, Filter, Lock } from 'lucide-react';
+import { Filter } from 'lucide-react';
 
 export default function App() {
   // Store data states
@@ -38,9 +38,6 @@ export default function App() {
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'sold'>('all');
-
-  // Quick price change modal for storefront
-  const [quickPriceWatch, setQuickPriceWatch] = useState<Watch | null>(null);
 
   // Load initial watches and sync route
   useEffect(() => {
@@ -247,7 +244,7 @@ export default function App() {
                       watch={watch}
                       settings={settings}
                       onSelectWatch={setSelectedWatch}
-                      onQuickPriceEdit={isAdminAuthenticated ? (w) => setQuickPriceWatch(w) : undefined}
+                      onQuickPriceEdit={isAdminAuthenticated ? () => handleNavigate('admin') : undefined}
                       isAdmin={isAdminAuthenticated}
                     />
                   ))}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Watch, StoreSettings } from '../types/watch';
 import { formatPKR, buildWhatsAppOrderLink } from '../services/storeService';
-import { MessageCircle, Shield, Sparkles, Eye, CheckCircle2 } from 'lucide-react';
+import { MessageCircle, Shield, Sparkles, Eye } from 'lucide-react';
 
 interface WatchCardProps {
   watch: Watch;

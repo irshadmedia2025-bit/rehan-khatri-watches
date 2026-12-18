@@ -10,7 +10,6 @@ import {
   CheckCircle,
   XCircle,
   Upload,
-  Image as ImageIcon,
   ArrowLeft,
   RefreshCw,
   Edit3,
@@ -19,7 +18,6 @@ import {
   Check,
   AlertCircle,
   ExternalLink,
-  Shield,
 } from 'lucide-react';
 
 interface AdminPortalProps {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Sparkles, ShieldCheck, MapPin, ArrowDown } from 'lucide-react';
+import { Search, Sparkles, ShieldCheck, MapPin } from 'lucide-react';
 
 interface HeroBannerProps {
   selectedBrand: string;
