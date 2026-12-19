@@ -47,6 +47,38 @@ export default function App() {
     const loadedSettings = getStoredSettings();
     setSettings(loadedSettings);
 
+    // Sync when storage changes or custom event fires
+    const handleWatchesUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<Watch[]>;
+      if (customEvent.detail) {
+        setWatches(customEvent.detail);
+      } else {
+        setWatches(getStoredWatches());
+      }
+    };
+
+    const handleSettingsUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<StoreSettings>;
+      if (customEvent.detail) {
+        setSettings(customEvent.detail);
+      } else {
+        setSettings(getStoredSettings());
+      }
+    };
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key?.includes('watches')) {
+        setWatches(getStoredWatches());
+      }
+      if (e.key?.includes('settings')) {
+        setSettings(getStoredSettings());
+      }
+    };
+
+    window.addEventListener('rk_watches_updated', handleWatchesUpdate);
+    window.addEventListener('rk_settings_updated', handleSettingsUpdate);
+    window.addEventListener('storage', handleStorageChange);
+
     // Check if initial URL is /admin or #admin
     const checkPath = () => {
       const path = window.location.pathname;
@@ -63,6 +95,9 @@ export default function App() {
     window.addEventListener('popstate', checkPath);
     window.addEventListener('hashchange', checkPath);
     return () => {
+      window.removeEventListener('rk_watches_updated', handleWatchesUpdate);
+      window.removeEventListener('rk_settings_updated', handleSettingsUpdate);
+      window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('popstate', checkPath);
       window.removeEventListener('hashchange', checkPath);
     };
@@ -89,9 +124,13 @@ export default function App() {
 
   // CRUD Operations
   const handleAddWatch = (newWatch: Watch) => {
-    const updated = [newWatch, ...watches];
+    const updated = [newWatch, ...watches.filter((w) => w.id !== newWatch.id)];
     setWatches(updated);
     saveStoredWatches(updated);
+    // Reset filters so the new watch is immediately visible on the main store page
+    setSelectedBrand('all');
+    setStatusFilter('all');
+    setSearchQuery('');
   };
 
   const handleUpdateWatch = (updatedWatch: Watch) => {

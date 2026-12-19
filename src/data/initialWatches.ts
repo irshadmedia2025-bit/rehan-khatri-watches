@@ -124,13 +124,13 @@ export const INITIAL_WATCHES: Watch[] = [
 ];
 
 export const DEFAULT_SETTINGS: StoreSettings = {
-  whatsappNumber: '923002842841',
-  whatsappDisplay: '+92 300 2842841',
+  whatsappNumber: '92323296015X',
+  whatsappDisplay: '+92 323 296015X',
   shopName: 'Rehan Khatri Watches',
-  tagline: 'Karachi’s Premier Luxury Timepiece Boutique',
+  tagline: 'Karachi’s Destination for Authentic Luxury Timepieces',
   city: 'Karachi, Pakistan',
-  address: 'Suite 402, Ocean Mall & Tower, Clifton Block 9, Karachi',
-  openingHours: 'Mon - Sat: 12:00 PM – 10:00 PM (By VIP Appointment)',
+  address: 'Shop No. 61, Street 02, Burhani Center, M.A. Jinnah Road, Karachi',
+  openingHours: 'Mon - Sat: 11:30 AM – 9:30 PM (Walk-ins & VIP Appointments)',
   instagram: '@rehankhatri.watches',
   currency: 'PKR',
 };

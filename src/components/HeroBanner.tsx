@@ -31,7 +31,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         {/* Quiet gold luxury kicker */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#070d1e]/90 border border-[#d4af37]/30 text-xs text-[#faebb5] mb-5 shadow-sm">
           <Sparkles className="w-3.5 h-3.5 text-[#d4af37]" />
-          <span className="font-medium tracking-wide">Clifton, Karachi Boutique · VIP Private Showroom</span>
+          <span className="font-medium tracking-wide">Burhani Center, M.A. Jinnah Road, Karachi · VIP Private Showroom</span>
         </div>
 
         {/* Hero Title */}

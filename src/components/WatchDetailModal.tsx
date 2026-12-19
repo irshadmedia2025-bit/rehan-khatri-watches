@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Watch, StoreSettings } from '../types/watch';
-import { formatPKR, buildWhatsAppOrderLink } from '../services/storeService';
+import { formatPKR, buildWhatsAppOrderLink, getCleanWhatsAppPhone } from '../services/storeService';
 import { X, MessageCircle, ShieldCheck, MapPin, Check, Sparkles } from 'lucide-react';
 
 interface WatchDetailModalProps {
@@ -21,9 +21,9 @@ export const WatchDetailModal: React.FC<WatchDetailModalProps> = ({
   const orderWhatsAppUrl = buildWhatsAppOrderLink(watch, settings);
   
   // Custom VIP Viewing WhatsApp URL
-  const cleanPhone = settings.whatsappNumber.replace(/[^0-9]/g, '');
+  const cleanPhone = getCleanWhatsAppPhone(settings.whatsappNumber);
   const viewingMessage = encodeURIComponent(
-    `As-salamu alaykum Rehan Khatri Watches! I would like to schedule a private viewing at your Clifton Karachi showroom for the ${watch.name} (${watch.referenceNumber}) priced at PKR ${formatPKR(watch.price)}.`
+    `As-salamu alaykum Rehan Khatri Watches! I would like to schedule a viewing at your Burhani Center, M.A. Jinnah Road, Karachi showroom for the ${watch.name} (${watch.referenceNumber}) priced at PKR ${formatPKR(watch.price)}.`
   );
   const viewingWhatsAppUrl = `https://wa.me/${cleanPhone}?text=${viewingMessage}`;
 

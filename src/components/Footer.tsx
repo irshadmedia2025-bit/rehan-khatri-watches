@@ -58,7 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigateAdmin }) => 
                 <MapPin className="w-3.5 h-3.5 text-[#d4af37] shrink-0 mt-0.5" />
                 <span>{settings.address}</span>
               </p>
-              <p className="text-slate-400 pl-5">Karachi, Sindh, Pakistan</p>
+              <p className="text-slate-400 pl-5">Burhani Center, M.A. Jinnah Road, Karachi, Pakistan</p>
               <p className="text-[11px] text-[#faebb5] pl-5 mt-1">{settings.openingHours}</p>
             </div>
           </div>

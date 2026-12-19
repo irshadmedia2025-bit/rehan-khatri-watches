@@ -22,8 +22,8 @@ export const BoutiqueSection: React.FC<BoutiqueSectionProps> = ({ settings }) =>
             A Bespoke Horological Experience
           </h2>
           <p className="mt-3 text-sm text-slate-400">
-            Located in the prestigious heart of Clifton, Karachi. Offering private VIP appointments,
-            same-day hand delivery, and international authentication standards.
+            Located at Shop No. 61, Street 02, Burhani Center, M.A. Jinnah Road, Karachi. Offering private
+            appointments, same-day insured hand delivery, and international authentication standards.
           </p>
         </div>
 
@@ -49,11 +49,11 @@ export const BoutiqueSection: React.FC<BoutiqueSectionProps> = ({ settings }) =>
               <MapPin className="w-6 h-6" />
             </div>
             <h3 className="font-['Cinzel'] text-base font-bold text-slate-100 mb-2">
-              Private Clifton Showroom
+              Burhani Center Showroom
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Experience the weight and luster of 18k gold in person. Relax in our private VIP salon at 
-              Ocean Mall & Tower, Clifton Karachi with discreet personal consultation.
+              Experience the weight and luster of 18k gold in person. Visit our showroom at 
+              Shop No. 61, Street 02, Burhani Center, M.A. Jinnah Road, Karachi for personal consultation.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export const BoutiqueSection: React.FC<BoutiqueSectionProps> = ({ settings }) =>
                   <MapPin className="w-5 h-5 text-[#d4af37] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-medium text-slate-100 block">{settings.address}</span>
-                    <span className="text-slate-400 text-xs">Clifton Block 9, Karachi, Sindh, Pakistan</span>
+                    <span className="text-slate-400 text-xs">Street 02, Burhani Center, M.A. Jinnah Road, Karachi, Sindh, Pakistan</span>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">

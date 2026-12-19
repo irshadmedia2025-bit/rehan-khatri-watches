@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="bg-[#040814] text-[11px] text-[#e8c766]/80 px-4 py-1.5 flex items-center justify-between border-b border-[#d4af37]/10">
         <div className="flex items-center gap-1.5 truncate">
           <MapPin className="w-3 h-3 text-[#d4af37] shrink-0" />
-          <span className="truncate">Clifton, Karachi · 100% Guaranteed Authentic Timepieces</span>
+          <span className="truncate">Shop No. 61, Burhani Center, M.A. Jinnah Road, Karachi · 100% Genuine Timepieces</span>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <a

@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Watch, StoreSettings } from '../types/watch';
-import { formatPKR } from '../services/storeService';
+import { formatPKR, compressImage } from '../services/storeService';
 import {
   Lock,
   Unlock,
@@ -114,6 +114,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     image: PRESET_WATCH_IMAGES[0].path,
   });
 
+  const [customBrand, setCustomBrand] = useState('');
+  const [customImageUrl, setCustomImageUrl] = useState('');
+  const [isCompressingImage, setIsCompressingImage] = useState(false);
+  const [successBanner, setSuccessBanner] = useState<string | null>(null);
+
   // Settings form
   const [settingsForm, setSettingsForm] = useState({
     whatsappNumber: settings.whatsappNumber,
@@ -122,6 +127,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     openingHours: settings.openingHours,
   });
   const [settingsSuccess, setSettingsSuccess] = useState(false);
+
+  // Keep settings form synced when settings change
+  useEffect(() => {
+    setSettingsForm({
+      whatsappNumber: settings.whatsappNumber,
+      whatsappDisplay: settings.whatsappDisplay,
+      address: settings.address,
+      openingHours: settings.openingHours,
+    });
+  }, [settings]);
 
   // File input ref for image upload
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -140,6 +155,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Open Add Modal
   const handleOpenAddModal = () => {
     setEditingWatch(null);
+    setCustomBrand('');
+    setCustomImageUrl('');
     setFormData({
       name: '',
       brand: 'Rolex',
@@ -154,7 +171,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       caseDiameter: '40 mm',
       boxAndPapers: true,
       year: '2025',
-      description: 'Hand-inspected luxury timepiece ready for viewing in our Clifton Karachi showroom.',
+      description: 'Hand-inspected luxury timepiece ready for viewing in our Burhani Center, M.A. Jinnah Road, Karachi showroom.',
       image: PRESET_WATCH_IMAGES[0].path,
     });
     setShowAddModal(true);
@@ -163,9 +180,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Open Edit Modal
   const handleOpenEditModal = (w: Watch) => {
     setEditingWatch(w);
+    const isPredefinedBrand = [
+      'Rolex', 'Audemars Piguet', 'Patek Philippe', 'Cartier',
+      'Omega', 'Vacheron Constantin', 'Richard Mille', 'Hublot',
+      'Breitling', 'IWC Schaffhausen'
+    ].includes(w.brand);
+
+    if (!isPredefinedBrand) {
+      setCustomBrand(w.brand);
+    } else {
+      setCustomBrand('');
+    }
+
     setFormData({
       name: w.name,
-      brand: w.brand,
+      brand: isPredefinedBrand ? w.brand : 'Other',
       price: w.price.toString(),
       referenceNumber: w.referenceNumber,
       caseMaterial: w.caseMaterial,
@@ -196,13 +225,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       return;
     }
 
+    const finalBrand =
+      formData.brand === 'Other' && customBrand.trim()
+        ? customBrand.trim()
+        : formData.brand;
+
     if (editingWatch) {
       const updated: Watch = {
         ...editingWatch,
-        name: formData.name,
-        brand: formData.brand,
+        name: formData.name.trim(),
+        brand: finalBrand,
         price: parsedPrice,
-        referenceNumber: formData.referenceNumber || 'N/A',
+        referenceNumber: formData.referenceNumber.trim() || 'N/A',
         caseMaterial: formData.caseMaterial,
         dialColor: formData.dialColor,
         movement: formData.movement,
@@ -216,13 +250,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         image: formData.image,
       };
       onUpdateWatch(updated);
+      setSuccessBanner(`Updated "${updated.name}" successfully! Saved to store catalog.`);
     } else {
       const newWatch: Watch = {
-        id: `rk-custom-${Date.now()}`,
-        name: formData.name,
-        brand: formData.brand,
+        id: `rk-watch-${Date.now()}`,
+        name: formData.name.trim(),
+        brand: finalBrand,
         price: parsedPrice,
-        referenceNumber: formData.referenceNumber || 'N/A',
+        referenceNumber: formData.referenceNumber.trim() || 'N/A',
         caseMaterial: formData.caseMaterial,
         dialColor: formData.dialColor,
         movement: formData.movement,
@@ -232,26 +267,40 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         caseDiameter: formData.caseDiameter,
         boxAndPapers: formData.boxAndPapers,
         year: formData.year,
-        description: formData.description,
+        description: formData.description || 'Authentic luxury timepiece available at Shop No. 61, Burhani Center, M.A. Jinnah Road, Karachi.',
         image: formData.image,
         createdAt: new Date().toISOString(),
       };
       onAddWatch(newWatch);
+      setSuccessBanner(`Successfully published "${newWatch.name}"! Customers can now view it live on the main storefront.`);
     }
     setShowAddModal(false);
+    setTimeout(() => {
+      setSuccessBanner(null);
+    }, 10000);
   };
 
-  // Handle Image Upload from mobile phone camera or gallery
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle Image Upload from mobile phone camera or gallery with automatic canvas compression
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setFormData((prev) => ({ ...prev, image: reader.result as string }));
-        }
-      };
-      reader.readAsDataURL(file);
+      setIsCompressingImage(true);
+      try {
+        const compressed = await compressImage(file, 800, 0.8);
+        setFormData((prev) => ({ ...prev, image: compressed }));
+      } catch (err) {
+        console.error('Failed to compress image:', err);
+        // Fallback to FileReader
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            setFormData((prev) => ({ ...prev, image: reader.result as string }));
+          }
+        };
+        reader.readAsDataURL(file);
+      } finally {
+        setIsCompressingImage(false);
+      }
     }
   };
 
@@ -428,6 +477,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         {/* INVENTORY TAB */}
         {activeTab === 'inventory' && (
           <div className="space-y-6">
+            {/* Live Success Banner */}
+            {successBanner && (
+              <div className="p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium">{successBanner}</span>
+                </div>
+                <button
+                  onClick={onExitAdmin}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs whitespace-nowrap shadow-sm active:scale-95 transition-transform"
+                >
+                  View on Storefront →
+                </button>
+              </div>
+            )}
+
             {/* KPI Stat Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3.5 bg-[#0b142c] rounded-xl border border-slate-800/80">
@@ -616,11 +681,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   onChange={(e) =>
                     setSettingsForm((prev) => ({ ...prev, whatsappNumber: e.target.value }))
                   }
-                  placeholder="e.g. 923002842841"
+                  placeholder="e.g. 92323296015X"
                   className="w-full h-11 px-3 rounded-xl bg-[#070d1e] border border-slate-700 focus:border-[#d4af37] text-slate-100 text-sm font-mono"
                 />
                 <span className="text-[11px] text-slate-400 mt-0.5 block">
-                  Example for Pakistan: 923001234567 (92 is the country code).
+                  Connected to all "Order on WhatsApp" buttons across your store.
                 </span>
               </div>
 
@@ -634,7 +699,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   onChange={(e) =>
                     setSettingsForm((prev) => ({ ...prev, whatsappDisplay: e.target.value }))
                   }
-                  placeholder="e.g. +92 300 2842841"
+                  placeholder="e.g. +92 323 296015X"
                   className="w-full h-11 px-3 rounded-xl bg-[#070d1e] border border-slate-700 focus:border-[#d4af37] text-slate-100 text-sm"
                 />
               </div>
@@ -649,7 +714,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   onChange={(e) =>
                     setSettingsForm((prev) => ({ ...prev, address: e.target.value }))
                   }
-                  placeholder="Showroom address"
+                  placeholder="Shop No. 61, Street 02, Burhani Center, M.A. Jinnah Road, Karachi"
                   className="w-full h-11 px-3 rounded-xl bg-[#070d1e] border border-slate-700 focus:border-[#d4af37] text-slate-100 text-sm"
                 />
               </div>
@@ -825,8 +890,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <option value="Richard Mille">Richard Mille</option>
                     <option value="Hublot">Hublot</option>
                     <option value="Breitling">Breitling</option>
-                    <option value="IWC Schaffhausen">IWC</option>
+                    <option value="IWC Schaffhausen">IWC Schaffhausen</option>
+                    <option value="Other">Other (Custom Brand)</option>
                   </select>
+                  {formData.brand === 'Other' && (
+                    <input
+                      type="text"
+                      required
+                      value={customBrand}
+                      onChange={(e) => setCustomBrand(e.target.value)}
+                      placeholder="Enter brand name"
+                      className="mt-2 w-full h-10 px-3 rounded-xl bg-[#070d1e] border border-[#d4af37]/50 text-slate-100 text-xs outline-none"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
@@ -960,11 +1036,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     </span>
                     <button
                       type="button"
+                      disabled={isCompressingImage}
                       onClick={() => fileInputRef.current?.click()}
-                      className="mt-1 text-xs text-[#d4af37] hover:underline flex items-center gap-1 font-medium"
+                      className="mt-1 text-xs text-[#d4af37] hover:underline flex items-center gap-1 font-medium disabled:opacity-50"
                     >
                       <Upload className="w-3 h-3" />
-                      <span>Upload Photo from Phone</span>
+                      <span>{isCompressingImage ? 'Optimizing photo...' : 'Upload Photo from Phone'}</span>
                     </button>
                     <input
                       ref={fileInputRef}
@@ -973,6 +1050,31 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       onChange={handleFileUpload}
                       className="hidden"
                     />
+                  </div>
+                </div>
+
+                {/* Optional Custom Image URL input */}
+                <div className="mb-3">
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={customImageUrl}
+                      onChange={(e) => setCustomImageUrl(e.target.value)}
+                      placeholder="Or paste an image web link (https://...)"
+                      className="flex-1 h-9 px-3 rounded-lg bg-[#070d1e] border border-slate-700 text-xs text-slate-200 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (customImageUrl.trim()) {
+                          setFormData((prev) => ({ ...prev, image: customImageUrl.trim() }));
+                          setCustomImageUrl('');
+                        }
+                      }}
+                      className="px-3 h-9 rounded-lg bg-[#070d1e] border border-[#d4af37]/40 text-xs text-[#faebb5] hover:bg-[#101c3d]"
+                    >
+                      Apply Link
+                    </button>
                   </div>
                 </div>
 
